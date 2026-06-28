@@ -1,33 +1,33 @@
 import Link from "next/link";
-import { Terminal } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/40 bg-background/50 py-8 md:py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-          <div className="flex items-center space-x-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded bg-gradient-to-br from-indigo-500 to-purple-600 text-white">
-              <Terminal className="h-4 w-4" />
-            </div>
-            <span className="font-semibold text-foreground tracking-tight">ROVE</span>
-          </div>
+    <footer className="border-t border-border py-12">
+      <div className="mx-auto max-w-5xl px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        {/* Brand */}
+        <div className="space-y-1">
+          <p className="text-[15px] font-semibold tracking-widest uppercase text-foreground font-sans">ROVE</p>
+          <p className="text-[15px] font-sans text-muted-foreground">Stay Curious.</p>
+        </div>
 
-          <p className="text-center text-xs leading-5 text-muted-foreground md:order-1">
-            &copy; {new Date().getFullYear()} ROVE Platform. Helping engineers understand technology, interactively.
-          </p>
-
-          <div className="flex space-x-6 text-sm text-muted-foreground md:order-2">
-            <Link href="#" className="hover:text-foreground transition-colors">
-              Privacy
-            </Link>
-            <Link href="#" className="hover:text-foreground transition-colors">
-              Terms
-            </Link>
-            <Link href="#" className="hover:text-foreground transition-colors">
-              Docs
-            </Link>
-          </div>
+        {/* Links */}
+        <div className="flex items-center gap-6">
+          <Link
+            href="https://github.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[15px] font-medium font-sans text-[#A0A0A0] transition-colors duration-300 hover:text-foreground"
+          >
+            GitHub
+          </Link>
+          <Link
+            href="https://twitter.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[15px] font-medium font-sans text-[#A0A0A0] transition-colors duration-300 hover:text-foreground"
+          >
+            Twitter
+          </Link>
         </div>
       </div>
     </footer>

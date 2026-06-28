@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -14,10 +14,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+});
+
 export const metadata: Metadata = {
-  title: "ROVE | Visualizing Technology & Engineering",
+  title: "ROVE | Technology, explained.",
   description:
-    "Understand technology through interactive visualizers, technical articles, engineering news, and AI-powered learning experiences.",
+    "ROVE is an engineering platform for people who love understanding how technology works.",
   keywords: [
     "engineering",
     "visualizers",
@@ -37,7 +43,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} dark h-full antialiased`}
       style={{ colorScheme: "dark" }}
     >
       <body className="min-h-full bg-background text-foreground flex flex-col font-sans">
