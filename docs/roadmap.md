@@ -1,27 +1,17 @@
 # Roadmap
 
-This is a phased development roadmap for ROVE. It is a living document and will evolve as the project grows.
+## Current foundation
 
-## Phase 1
-- [x] Landing Page
-- [x] Branding
-- [ ] React Hooks Visualizer
+- [x] Introduce ROVE as a technology company on the homepage.
+- [x] Add a homepage Tools section and a dedicated directory at `/tools`.
+- [x] Retire the React Hooks Visualizer preview from the public site.
 
-## Phase 2
-- [ ] JavaScript Event Loop Visualizer
-- [ ] Browser Rendering Visualizer
-- [ ] Consistent Hashing Visualizer
-- [ ] Cache Visualizer
+## Image tools
 
-## Phase 3
-- [ ] Engineering Articles
-- [ ] Technical News
-- [ ] Search
-- [ ] Categories
-- [ ] CMS
+- [x] Release PNG to JPG, JPG to PNG, JPEG to JPG, and PNG to SVG.
+- [x] Keep processing on-device and provide previews and local downloads.
 
-## Phase 4
-- [ ] AI-powered learning experiences
-- [ ] Interactive playgrounds
-- [ ] User accounts
-- [ ] Community features
+## Future work
+
+- [ ] Evaluate PDF to PNG as a separate document utility.
+See the [decision log](decisions.md) for the rationale and [visualizer concepts](visualizers.md) for the previous product direction.

@@ -21,17 +21,8 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "ROVE | Technology, explained.",
-  description:
-    "ROVE is an engineering platform for people who love understanding how technology works.",
-  keywords: [
-    "engineering",
-    "visualizers",
-    "system design",
-    "algorithms",
-    "interactive learning",
-    "software engineering",
-  ],
+  title: "ROVE | Technology for everyday work",
+  description: "ROVE is a technology company building practical tools for everyday digital tasks.",
   authors: [{ name: "ROVE Team" }],
 };
 
@@ -46,9 +37,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} dark h-full antialiased`}
       style={{ colorScheme: "dark" }}
     >
-      <body className="min-h-full bg-background text-foreground flex flex-col font-sans">
+      <body className="bg-background text-foreground flex min-h-full flex-col font-sans">
         <Navbar />
-        <main className="flex-grow flex flex-col">{children}</main>
+        <main className="flex flex-grow flex-col">{children}</main>
         <Footer />
       </body>
     </html>

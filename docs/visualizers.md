@@ -1,6 +1,6 @@
-# Visualizers
+# Previous visualizer concepts
 
-This document tracks planned and active interactive visualizers for ROVE.
+This document preserves concepts from the previous learning-platform roadmap. See the current roadmap for active work.
 
 - **React Hooks**
   - **Purpose**: Illustrate how state and effects trigger re-renders in a component tree.

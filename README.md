@@ -1,20 +1,15 @@
 # ROVE
 
-> Technology, explained.
+ROVE is a technology company building practical tools for everyday digital tasks. This repository contains the company website and its tools directory.
 
-ROVE is an engineering platform centered around understanding technology through interactive experiences. We build products, tools, and content that help engineers truly grasp complex systems, algorithms, and architectural concepts.
+## Local development
 
-This repository is the home of the ROVE ecosystem, currently under active development.
+Install the locked dependencies with `npm ci`, then run `npm run dev`. Open [localhost:3000](http://localhost:3000). Run `npm run lint` and `npx tsc --noEmit` to check changes. Run `npm run build` to verify production compilation. Next.js fetches the configured Google fonts during compilation.
 
-## Documentation
+## Project context
 
-The project's long-term memory and context are maintained in the `docs` folder. These files guide future developers and AI coding agents.
-
-- [Vision](docs/vision.md) - Long-term goals and mission.
-- [Principles](docs/principles.md) - Engineering and design philosophy.
-- [Roadmap](docs/roadmap.md) - Phased development plan.
-- [Design System](docs/design-system.md) - Visual language and typography.
-- [Visualizers](docs/visualizers.md) - Planned interactive experiences.
-
----
-🚧 **Status**: Currently under active development.
+- [Vision](docs/vision.md) describes the current product direction.
+- [Roadmap](docs/roadmap.md) tracks shipped work and open choices.
+- [Decision log](docs/decisions.md) records scope, rationale, and implementation context.
+- [Principles](docs/principles.md) and [Design system](docs/design-system.md) guide changes.
+- [Previous visualizer concepts](docs/visualizers.md) preserve the earlier roadmap for historical context.
