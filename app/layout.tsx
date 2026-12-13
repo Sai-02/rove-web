@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import "./rove.css";
 import "./studio.css";
+import "./editorial.css";
 import { origin } from "@/lib/image-tools";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";

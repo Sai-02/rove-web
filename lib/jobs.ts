@@ -30,6 +30,14 @@ export const defaults = {
   photoH: 45,
   physical: "mm",
   normalize: false,
+  label: "",
+  placement: "Center",
+  fontSize: 18,
+  opacity: 65,
+  numbers: true,
+  order: [] as { page: number; turn: number }[],
+  outputWidth: 400,
+  outputHeight: 500,
 };
 export type Settings = typeof defaults;
 export type Result = { blob: Blob; name: string; info?: string };

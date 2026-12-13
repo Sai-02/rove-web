@@ -11,7 +11,7 @@ const pages = [
     .filter((f) => f.endsWith(".html"))
     .map((f) => "tools/" + f.slice(0, -5)),
 ];
-assert.equal(pages.length, 24, "expected 19 tools, 2 categories, home, privacy and directory");
+assert.equal(pages.length, 55, "expected 50 tools, 2 categories, home, privacy and directory");
 const titles = new Set(),
   descriptions = new Set();
 for (const file of pages) {

@@ -6,6 +6,7 @@ export async function renderPdf(
   emit: (r: Result) => void,
   count: (n: number) => void,
   preview?: (b: Blob) => void,
+  output = "pdf-to-jpg",
 ) {
   const pdf = await import("pdfjs-dist");
   signal.throwIfAborted();
@@ -40,10 +41,30 @@ export async function renderPdf(
       if (thumbnail) preview(thumbnail);
       return;
     }
+    const png = output === "pdf-to-png";
+    const rebuilt =
+      output === "compress-pdf" ? await (await import("pdf-lib")).PDFDocument.create() : null;
+    const extracted: string[] = [];
+    let bytes = 0;
     for (const i of pages(s.range, doc.numPages).flat()) {
       signal.throwIfAborted();
       const p = await doc.getPage(i + 1),
         viewport = p.getViewport({ scale: s.dpi / 72 });
+      if (output === "pdf-to-text") {
+        const content = await p.getTextContent();
+        const text = content.items
+          .map((t) => ("str" in t ? t.str + (t.hasEOL ? "\n" : " ") : ""))
+          .join("")
+          .trim();
+        bytes += text.length;
+        if (bytes > 2000000)
+          throw Error("Choose fewer pages. Text exceeds two million characters.");
+        extracted.push(text);
+        p.cleanup();
+        continue;
+      }
+      if (rebuilt && (await p.getAnnotations()).length)
+        throw Error("Choose a scan without annotations, links or form fields.");
       const canvas = document.createElement("canvas");
       const w = Math.round(viewport.width),
         h = Math.round(viewport.height);
@@ -53,14 +74,49 @@ export async function renderPdf(
       await p.render({ canvas, viewport, annotationMode: 0, background: "white" }).promise;
       const blob = await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob(
-          (b) => (b ? resolve(b) : reject(Error("JPEG export failed."))),
-          "image/jpeg",
+          (b) => (b ? resolve(b) : reject(Error("Page export failed."))),
+          png ? "image/png" : "image/jpeg",
           s.quality / 100,
         ),
       );
-      emit({ blob, name: "page-" + String(i + 1).padStart(3, "0") + ".jpg", info: w + " × " + h });
+      if (rebuilt) {
+        bytes += blob.size;
+        if (bytes > 41943040) throw Error("Choose a lower resolution or a smaller scan.");
+        const pic = await rebuilt.embedJpg(await blob.arrayBuffer());
+        const { width, height } = p.getViewport({ scale: 1 });
+        rebuilt.addPage([width, height]).drawImage(pic, { x: 0, y: 0, width, height });
+      } else
+        emit({
+          blob,
+          name: "page-" + String(i + 1).padStart(3, "0") + (png ? ".png" : ".jpg"),
+          info: w + " × " + h,
+        });
       p.cleanup();
       canvas.width = canvas.height = 0;
+    }
+    if (rebuilt) {
+      const blob = new Blob([new Uint8Array(await rebuilt.save())], { type: "application/pdf" });
+      emit({
+        blob,
+        name: "rebuilt.pdf",
+        info:
+          file.size +
+          " → " +
+          blob.size +
+          " bytes · " +
+          (blob.size >= file.size
+            ? "No saving. Keep the original."
+            : Math.round((1 - blob.size / file.size) * 100) + "% smaller"),
+      });
+    }
+    if (output === "pdf-to-text") {
+      if (!extracted.some(Boolean))
+        throw Error("No selectable text found. Scanned images require OCR.");
+      emit({
+        blob: new Blob([extracted.join("\n\n")], { type: "text/plain;charset=utf-8" }),
+        name: "pages.txt",
+        info: extracted.length + " pages · " + bytes + " characters",
+      });
     }
   } finally {
     signal.removeEventListener("abort", abort);

@@ -12,13 +12,16 @@ function localCanvas<T>(request: unknown) {
   });
 }
 async function processFiles(id: Slug, files: File[], s: Settings) {
+  if (id === "pdf-studio" || id === "pdf-editor")
+    return (await import("./pdf-worker")).edit(files[0], s, id === "pdf-editor");
   if (id === "merge-pdf" || id === "split-pdf")
     return (await import("./pdf-worker")).copy(files, s, id === "merge-pdf");
   if (id === "svg-to-png") {
     postMessage({ svg: await (await import("./svg")).safeSvg(files[0]) });
     return;
   }
-  const passport = id === "passport-photo-maker",
+  const application = id === "application-photo",
+    passport = id === "passport-photo-maker",
     pdf = id === "image-to-pdf",
     compress = id === "image-compressor";
   const images: Blob[] = [];
@@ -39,7 +42,7 @@ async function processFiles(id: Slug, files: File[], s: Settings) {
           continue;
         }
         const fmt =
-          id === "png-to-jpg"
+          application || id === "png-to-jpg"
             ? "jpg"
             : id === "jpg-to-png"
               ? "png"
@@ -61,12 +64,18 @@ async function processFiles(id: Slug, files: File[], s: Settings) {
           w = s.unit === "Pixels" ? s.width : Math.max(1, Math.round((w * s.percent) / 100));
           h = s.unit === "Pixels" ? s.height : Math.max(1, Math.round((h * s.percent) / 100));
         }
-        if (id === "image-cropper" || passport) {
+        if (application || id === "image-cropper" || passport) {
           r = s.rect;
           w = r.width;
           h = r.height;
           if (!w || !h || r.x < 0 || r.y < 0 || r.x + w > W + 1 || r.y + h > H + 1)
             throw Error("Choose a crop within the image.");
+          if (application) {
+            w = s.outputWidth;
+            h = s.outputHeight;
+            if (Math.abs(r.width - (w / h) * r.height) > 1 + w / h)
+              throw Error("Wait for the crop to update.");
+          }
           if (passport) {
             const k = s.dpi / (s.physical === "mm" ? 25.4 : 1);
             w = Math.round(s.photoW * k);
@@ -151,7 +160,7 @@ async function processFiles(id: Slug, files: File[], s: Settings) {
             new Blob([await result.arrayBuffer()], { type: result.type }),
           );
           check.close();
-        } else if (compress && s.mode === "Target") {
+        } else if ((compress || application) && s.mode === "Target") {
           const target = Math.floor(s.target * (s.measure === "KB" ? 1000 : 1000000));
           if (target <= 0) throw Error("Enter a positive target.");
           let best: Blob | undefined,
@@ -232,11 +241,14 @@ self.onmessage = async ({ data }) => {
     postMessage({ done: true });
   } catch (e) {
     postMessage({
-      error: id.includes("pdf")
-        ? "Cannot process this PDF. Check limits, page ranges, encryption and document structure."
-        : e instanceof Error
+      error:
+        (id === "pdf-editor" || id === "pdf-studio") && e instanceof Error
           ? e.message
-          : "Cannot process this file.",
+          : id.includes("pdf")
+            ? "Cannot process this PDF. Check limits, page ranges, encryption and document structure."
+            : e instanceof Error
+              ? e.message
+              : "Cannot process this file.",
     });
   }
 };

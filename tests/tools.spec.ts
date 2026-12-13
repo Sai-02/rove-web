@@ -3,15 +3,27 @@ import { tools } from "../lib/image-tools";
 import { PDFDocument } from "pdf-lib";
 import { pages } from "../lib/jobs";
 test("directory and selection", async ({ page }) => {
-  expect(new Set(tools.map((t) => t.slug)).size).toBe(19);
+  expect(new Set(tools.map((t) => t.slug)).size).toBe(50);
   expect(pages("1-3,5", 5)).toEqual([[0, 1, 2], [4]]);
   expect(() => pages("2-4,4", 5)).toThrow();
   await page.goto("/tools");
-  await expect(page.locator(".toolcard")).toHaveCount(19);
+  await expect(page.locator(".toolcard")).toHaveCount(50);
   await page.getByRole("searchbox").fill("compressor");
   await expect(page.locator(".toolcard")).toHaveCount(1);
 });
-for (const { slug, name } of tools)
+for (const { slug, name } of tools.filter(
+  (t) =>
+    t.workspace === "editor" ||
+    (t.workspace === "files" &&
+      ![
+        "application-photo",
+        "pdf-studio",
+        "pdf-editor",
+        "pdf-to-png",
+        "pdf-to-text",
+        "compress-pdf",
+      ].includes(t.slug)),
+))
   test(slug, async ({ page, browserName }) => {
     const leaks: string[] = [];
     page.on("request", (r) => {

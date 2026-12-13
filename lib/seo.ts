@@ -14,7 +14,7 @@ export function meta(path: string, title: string, description: string) {
           url: "/opengraph-image",
           width: 1200,
           height: 630,
-          alt: "ROVE · Free, fast, private tools",
+          alt: "Rove. Stay curious.",
         },
       ],
     },

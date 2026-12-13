@@ -1,12 +1,12 @@
 # ROVE
 
-ROVE is a technology company building practical tools for everyday digital tasks. This repository contains the company website and its tools directory.
+Rove explores the technology behind everyday life. This repository contains the company homepage, curated stories and [50 browser tools](docs/ROVE_50.md).
 
 ## Local development
 
 Install the locked dependencies with `npm ci`, then run `npm run dev`. Open [localhost:3000](http://localhost:3000). Run `npm run lint` and `npx tsc --noEmit` to check changes. Run `npm run build` to verify production compilation. Next.js fetches the configured Google fonts during compilation.
 
-## V2 verification and configuration
+## Verification and configuration
 
 Use Node 24 and the locked packages. Run a production build and start the site with `npm run start -- --hostname 127.0.0.1`. In another terminal run `npm test -- --workers=2`. Playwright needs Chromium installed or CHROME_PATH set to a local Chrome executable. TEST_URL defaults to http://127.0.0.1:3000. The browser suite uses synthetic inputs. Keep this server off public networks.
 

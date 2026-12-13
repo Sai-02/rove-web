@@ -1,6 +1,9 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { canvasFallback } from "@/lib/canvas";
+import { useEffectEvent } from "react";
+import { ContinueImage, takeFile } from "./outputs";
+import { PdfControls } from "./pdf-controls";
 import { PreciseCrop } from "./precise-crop";
 import Crop from "react-easy-crop";
 import { ImagePlus, ArrowUp, ArrowDown, X } from "lucide-react";
@@ -24,7 +27,8 @@ function release(list: { url: string }[]) {
 }
 export default function Files({ id }: { id: Slug }) {
   const passport = id === "passport-photo-maker",
-    crop = passport || id === "image-cropper",
+    application = id === "application-photo",
+    crop = application || passport || id === "image-cropper",
     resize = id === "image-resizer",
     compress = id === "image-compressor",
     webp = id === "webp-converter",
@@ -35,14 +39,21 @@ export default function Files({ id }: { id: Slug }) {
     merge = id === "merge-pdf",
     split = id === "split-pdf",
     jpg = id === "pdf-to-jpg",
-    pdf = merge || split || jpg,
+    png = id === "pdf-to-png",
+    text = id === "pdf-to-text",
+    rebuild = id === "compress-pdf",
+    organize = id === "pdf-studio",
+    editPdf = id === "pdf-editor",
+    render = jpg || png || text || rebuild,
+    pdf = merge || split || render || organize || editPdf,
     { multiple: multi, accept, submit } = lookup(id)!;
   const [items, setItems] = useState<Item[]>([]),
     [out, setOut] = useState<Output[]>([]),
     [settings, setSettings] = useState<Settings>({
       ...defaults,
-      mode: split ? "Extract" : trace ? "Color" : "Quality",
-      dpi: passport ? 300 : 150,
+      mode: application ? "Target" : split ? "Extract" : trace ? "Color" : "Quality",
+      dpi: passport ? 300 : rebuild ? 110 : 150,
+      quality: rebuild ? 70 : 85,
     }),
     [status, setStatus] = useState(""),
     [error, setError] = useState(""),
@@ -92,7 +103,20 @@ export default function Files({ id }: { id: Slug }) {
     setError(e instanceof Error ? e.message : "Unable to process. Try another file.");
     setStatus("");
   }
-  async function add(list: FileList | null) {
+  const acceptTransfer = useEffectEvent(() => {
+    const file = takeFile(id);
+    if (file) void add([file]);
+  });
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) acceptTransfer();
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function add(list: FileList | File[] | null) {
     if (!list?.length || busy) return;
     const signal = start(),
       pending: Item[] = [];
@@ -197,6 +221,11 @@ export default function Files({ id }: { id: Slug }) {
       signal.throwIfAborted();
       if ([...items, ...pending].reduce((total, item) => total + (item.count || 0), 0) > 100)
         throw Error("Maximum 100 pages.");
+      if (organize)
+        setSettings({
+          ...settings,
+          order: Array.from({ length: pending[0].count! }, (_, page) => ({ page, turn: 0 })),
+        });
       ref.current.files = [...items, ...pending];
       setItems(ref.current.files);
       setStatus("");
@@ -236,15 +265,15 @@ export default function Files({ id }: { id: Slug }) {
       }
     }, 90000);
     try {
-      if (split) {
+      if (split || editPdf || render) {
         const { pages } = await import("@/lib/jobs");
         pages(settings.range, first.count!);
       }
       signal.throwIfAborted();
-      if (jpg)
+      if (render)
         await (
           await import("@/lib/render")
-        ).renderPdf(first.file, settings, signal, emit, () => {});
+        ).renderPdf(first.file, settings, signal, emit, () => {}, undefined, id);
       else
         await new Promise<void>((resolve, reject) => {
           const worker = new Worker(new URL("../../lib/process.worker.ts", import.meta.url), {
@@ -383,11 +412,13 @@ export default function Files({ id }: { id: Slug }) {
       <input type="color" value={settings.bg} onChange={(e) => update({ bg: e.target.value })} />
     </label>
   );
-  const aspect = passport
-    ? settings.photoW / settings.photoH
-    : settings.ratio === "Free"
-      ? settings.width / Math.max(settings.height, 1)
-      : Number(settings.ratio.split(":")[0]) / Number(settings.ratio.split(":")[1]);
+  const aspect = application
+    ? settings.outputWidth / settings.outputHeight
+    : passport
+      ? settings.photoW / settings.photoH
+      : settings.ratio === "Free"
+        ? settings.width / Math.max(settings.height, 1)
+        : Number(settings.ratio.split(":")[0]) / Number(settings.ratio.split(":")[1]);
   const onCrop = useCallback(
     (_: unknown, r: Settings["rect"]) => setSettings((old) => ({ ...old, rect: r })),
     [],
@@ -509,7 +540,17 @@ export default function Files({ id }: { id: Slug }) {
                 {check("normalize", "Re-encode to normalize orientation (may change quality)")}
               </>
             )}
-            {crop && !passport && (
+            {(organize || editPdf) && (
+              <PdfControls settings={settings} update={update} editor={editPdf} />
+            )}
+            {rebuild && (
+              <p>
+                For scanned pages only. This flattens the document into pictures and removes
+                selectable text, links, annotations and accessibility information. Keep your
+                original. The result can be larger.
+              </p>
+            )}
+            {crop && !application && !passport && (
               <label>
                 <input
                   type="checkbox"
@@ -630,7 +671,15 @@ export default function Files({ id }: { id: Slug }) {
                     : field("percent", "Percent", 1, 1000, "any")}
                 </>
               )}
+              {application && (
+                <>
+                  {field("outputWidth", "Width (px)")}
+                  {field("outputHeight", "Height (px)")}
+                  {field("target", "Maximum size (KB)", 1, 20000)}
+                </>
+              )}
               {crop &&
+                !application &&
                 !exact &&
                 !passport &&
                 select("ratio", "Aspect ratio", ["Free", "1:1", "4:5", "16:9", "9:16"])}
@@ -641,7 +690,7 @@ export default function Files({ id }: { id: Slug }) {
                 </>
               )}
               {((resize && settings.unit === "Pixels") ||
-                (crop && !exact && !passport && settings.ratio === "Free") ||
+                (crop && !application && !exact && !passport && settings.ratio === "Free") ||
                 (svg && settings.scale === "Custom")) && (
                 <>
                   {field("width", crop ? "Ratio width" : "Width (px)")}
@@ -672,6 +721,7 @@ export default function Files({ id }: { id: Slug }) {
                 (svg && !settings.transparent)) &&
                 matte}
               {(jpg ||
+                rebuild ||
                 ((resize || compress || webp || id === "image-cropper") &&
                   settings.mode !== "Target" &&
                   settings.format !== "png" &&
@@ -697,7 +747,7 @@ export default function Files({ id }: { id: Slug }) {
                 </>
               )}
               {split && select("mode", "Output", ["Extract", "Ranges", "Every page"])}
-              {(jpg || (split && settings.mode !== "Every page")) && (
+              {(jpg || png || text || editPdf || (split && settings.mode !== "Every page")) && (
                 <label>
                   Pages (blank for all)
                   <input
@@ -707,7 +757,7 @@ export default function Files({ id }: { id: Slug }) {
                   />
                 </label>
               )}
-              {(passport || jpg) && field("dpi", "DPI", 30, 600)}
+              {(passport || jpg || png || rebuild) && field("dpi", "DPI", 30, 600)}
               {passport && (
                 <>
                   {select("physical", "Units", ["mm", "in"])}
@@ -805,6 +855,7 @@ export default function Files({ id }: { id: Slug }) {
           <a className="action" download={r.name} href={r.url}>
             Download {r.name.split(".").at(-1)?.toUpperCase()} · {Math.ceil(r.blob.size / 1024)} KiB
           </a>
+          {!busy && <ContinueImage id={id} result={r} />}
         </div>
       ))}
       <div className="filters">

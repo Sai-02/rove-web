@@ -1,4 +1,13 @@
-import { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFRawStream } from "pdf-lib";
+import {
+  degrees,
+  StandardFonts,
+  PDFDocument,
+  PDFName,
+  PDFDict,
+  PDFArray,
+  PDFRef,
+  PDFRawStream,
+} from "pdf-lib";
 import { pages, type Settings } from "./jobs";
 function check(doc: PDFDocument) {
   const objects = doc.context.enumerateIndirectObjects();
@@ -11,6 +20,11 @@ function check(doc: PDFDocument) {
     if (o instanceof PDFArray) for (const item of o.asArray()) scan(item, d + 1);
     if (o instanceof PDFDict)
       for (const [key, value] of o.entries()) {
+        // pdf-lib emits an empty Annots array even on plain pages with text.
+        if (key.decodeText() === "Annots") {
+          const entries = doc.context.lookup(value);
+          if (entries instanceof PDFArray && entries.size() === 0) continue;
+        }
         if (
           /^(Annots|AA|OpenAction|JS|JavaScript|AcroForm|XFA|EmbeddedFiles|EF|Launch|RichMedia|Sig|URI|SubmitForm|GoToR|Filespec|Action|ByteRange|Encrypt)$/.test(
             key.decodeText(),
@@ -23,6 +37,68 @@ function check(doc: PDFDocument) {
       }
   }
   for (const [, obj] of objects) scan(obj, 0);
+}
+export async function edit(file: File, s: Settings, editor: boolean) {
+  const src = await PDFDocument.load(await file.arrayBuffer(), {
+    throwOnInvalidObject: true,
+    updateMetadata: false,
+  });
+  check(src);
+  const count = src.getPageCount();
+  if (!count || count > 100) throw Error("Choose a document with 1–100 pages.");
+  const doc = await PDFDocument.create();
+  if (editor) {
+    if (!s.numbers && !s.label.trim()) throw Error("Add text or enable page numbers.");
+    const indices = pages(s.range, count).flat();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    for (const [i, p] of (await doc.copyPages(src, src.getPageIndices())).entries()) {
+      doc.addPage(p);
+      if (!indices.includes(i)) continue;
+      if (p.getRotation().angle % 360) throw Error("Use upright PDF pages for text overlays.");
+      const { width: w, height: h, x, y } = p.getCropBox();
+      if (w < 50 || h < 60) throw Error("Page too small for an overlay.");
+      if (s.label.trim()) {
+        const size = Math.min(s.fontSize, (w - 24) / font.widthOfTextAtSize(s.label, 1), h / 4);
+        p.drawText(s.label, {
+          font,
+          size,
+          x: x + (w - font.widthOfTextAtSize(s.label, size)) / 2,
+          y:
+            y +
+            (s.placement === "Top"
+              ? h - size - 10
+              : s.placement === "Bottom"
+                ? s.numbers
+                  ? 25
+                  : 10
+                : (h - size) / 2),
+          opacity: s.opacity / 100,
+        });
+      }
+      if (s.numbers)
+        p.drawText(String(i + 1), {
+          font,
+          size: 10,
+          x: x + w / 2 - font.widthOfTextAtSize(String(i + 1), 10) / 2,
+          y: y + 8,
+        });
+    }
+  } else {
+    if (!s.order.length || s.order.length > count) throw Error("Keep at least one page.");
+    const selected = await doc.copyPages(
+      src,
+      s.order.map((x) => x.page),
+    );
+    selected.forEach((p, i) => {
+      p.setRotation(degrees((p.getRotation().angle + s.order[i].turn) % 360));
+      doc.addPage(p);
+    });
+  }
+  postMessage({
+    blob: new Blob([new Uint8Array(await doc.save())], { type: "application/pdf" }),
+    name: editor ? "edited.pdf" : "organized.pdf",
+    info: doc.getPageCount() + " pages",
+  });
 }
 export async function copy(files: File[], s: Settings, merge: boolean) {
   const docs: PDFDocument[] = [];
