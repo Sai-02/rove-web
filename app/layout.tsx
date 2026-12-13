@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
+import "./rove.css";
+import "./studio.css";
+import { origin } from "@/lib/image-tools";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 
@@ -21,8 +24,10 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(origin || "http://127.0.0.1:3000"),
   title: "ROVE | Technology for everyday work",
   description: "ROVE is a technology company building practical tools for everyday digital tasks.",
+  robots: origin ? undefined : { index: false, follow: false },
   authors: [{ name: "ROVE Team" }],
 };
 
@@ -34,9 +39,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} dark h-full antialiased`}
-      style={{ colorScheme: "dark" }}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(()=>{let mode="system";try{mode=localStorage.getItem("rove-theme")||mode}catch{}const root=document.documentElement;root.dataset.theme=mode;root.classList.toggle("dark",mode==="dark"||(mode==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))})()`,
+          }}
+        />
+      </head>
       <body className="bg-background text-foreground flex min-h-full flex-col font-sans">
         <Navbar />
         <main className="flex flex-grow flex-col">{children}</main>

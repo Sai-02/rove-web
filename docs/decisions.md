@@ -20,3 +20,24 @@ The homepage pairs a company introduction with a compact PDF-to-PNG diagram. The
 - Image files stay on the device. Canvas handles raster conversions, with a configurable background and white default for PNG to JPG. JPEG to JPG preserves the original bytes and changes the extension.
 - PNG to SVG uses ImageTracerJS to generate editable vector paths. The detail selector changes the color count, and the tracing image is limited to 512 pixels on its longest edge to bound processing time. The tool is intended for logos and flat illustrations.
 - The interface limits files to 20 MB and images to 24 megapixels, checks the input signature, and creates temporary object URLs for previews and downloads. PDF conversion remains outside this release.
+
+## 2026-12-13 — Website redesign and appearance preferences
+
+- The homepage pairs a centered editorial headline with file artwork and an interactive pixel and vector example to demonstrate tracing. The About anchor leads to the company description. The home and directory pages share four direct tool links so visitors can start without searching.
+- The root layout and header support light, dark and system appearance. System is the default. Read the saved preference before paint to avoid a flash. Only the theme preference is stored. The shared visual rules live in app/rove.css.
+- Tool pages offer drag and drop alongside a keyboard-accessible file picker, selected file preview and related tools. Existing local processing, limits and output formats remain unchanged.
+
+## 2026-12-13 — Image privacy messaging
+
+The homepage and directory highlight that images are never uploaded. Each converter explains local previews and processing beside the file picker. This promise covers image files and filenames. Next.js pre-renders pages and the browser still requests site assets, including the SVG tracing library. Review this copy before adding any server-based tools or changing file handling.
+
+## 2026-12-13 — V2 catalog and local workspaces
+
+- Kept root App Router paths and the existing four slugs. lib/image-tools.ts now owns content, file filters, workspace choice and search navigation for 19 utilities. Image and PDF have dedicated category pages. Search and filters stay local. One WebP route covers four directions and one compressor provides the size presets.
+- Next 16.5.1 and React 19.3.1 replace the previous versions after the advisory review. The pinned lockfile and Playwright tests support repeatable builds. Review advisories again at promotion.
+- components/tools/workspace.tsx loads the file or text editor. File jobs use disposable module workers, bounded image headers, local Blob downloads and explicit cancellation. lib/process.worker.ts uses OffscreenCanvas and the existing ImageTracerJS. The UI uses react-easy-crop for framing, with ratio, keyboard and rotation controls. lib/archive.worker.ts uses fflate for ZIP creation. No account, file backend, analytics or ads.
+- pdf-lib supplies generation and page copying. PDF.js supplies page counts, first-page previews and rendering with a version-matched worker route. Reject detected interactive or protected PDFs. Page copying is not a sanitizer. Before public release validate parser resource ceilings, complex fonts and document fidelity independently. The current caps do not guarantee a bound on all compressed content.
+- SVG input uses saxes and a restrictive static shape subset. ExifReader reads selected tags in a worker. JPEG and PNG cleanup targets known metadata segments and preserves compressed payloads when possible. Color information may remain. Print sizes are generic without government acceptance claims.
+- QR uses qrcode locally. JSON uses a strict jsonc-parser scan preserving number tokens. Text counts use Intl.Segmenter when available. Browser workers and modern codecs are required for some features. No cloud fallback.
+- app/privacy, app/robots.ts, app/sitemap.ts and lib/seo.ts describe local processing and gate indexing on ROVE_ORIGIN. Confirm operator identity, hosting behavior, domain and policies before release. No production service was provisioned.
+- Offer the existing local ZIP workflow for a single WebP result within the archive size limit. Playwright Firefox on Windows showed the preview but did not report completion of the direct WebP download. Retain direct saving for browsers that support it. The Firefox regression checks the archive contents, and Chromium and WebKit check the direct WebP bytes. Direct Firefox saving still needs manual verification.

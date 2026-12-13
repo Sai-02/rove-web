@@ -1,0 +1,118 @@
+.studio {
+  margin-top: 32px;
+}
+.studio .panel,
+.studio .row {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 22px;
+  padding: clamp(16px, 3vw, 28px);
+  margin-block: 18px;
+  text-align: left;
+  display: grid;
+  gap: 18px;
+}
+.studio .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.studio .row img:not(.size-14) {
+  width: 100%;
+}
+.studio .row button {
+  padding: 6px;
+}
+.studio .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 16px;
+  align-items: center;
+}
+.studio label:not(.drop),
+.studio summary {
+  font-size: 14px;
+  font-weight: 550;
+  min-width: 0;
+}
+.studio input:not([type="checkbox"], [type="file"]),
+.studio select,
+.studio textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 16px;
+  display: block;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.studio input[type="color"] {
+  height: 50px;
+  padding: 4px !important;
+}
+.studio input[type="file"]:not(.sr-only) {
+  display: block;
+  max-width: 100%;
+}
+.studio textarea {
+  font-family: var(--font-geist-mono), monospace;
+}
+.studio input {
+  accent-color: var(--ink);
+}
+.studio .filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 16px;
+  justify-content: center;
+}
+.studio .filters:empty {
+  display: none;
+}
+.studio button:not(.action, .row button),
+.studio .filters a {
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.studio button[aria-pressed="true"],
+.studio button:hover:not(.action),
+.studio .filters a:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+.studio button:disabled {
+  opacity: 0.5;
+}
+.studio [role="alert"] {
+  color: var(--ink);
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.studio summary {
+  cursor: pointer;
+}
+.studio input[type="search"] {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 18px 22px;
+  border-radius: 30px;
+  box-shadow: var(--shadow);
+}
+.studio .panel > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.studio .filters button {
+  text-transform: capitalize;
+}
+.art .float {
+  animation-iteration-count: 1;
+}
